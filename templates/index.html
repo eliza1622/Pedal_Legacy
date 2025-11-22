@@ -1,0 +1,3359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedal Legacy - Premium Bicycles & Gear</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0F0E0E;
+            color: #0F0E0E;
+            line-height: 1.2;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 0 30px;
+        }
+
+        /* Header Styles */
+        header {
+            background-color: #0F0E0E;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .top-bar {
+            background-color: #0F0E0E;
+            color: black;
+            padding: 30px 0;
+            text-align: center;
+            font-size: 40px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+
+        .logo {
+            font-size: 30px;
+            font-weight: 900;
+            color: #e74c3c;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .logo span {
+            color: #2c3e50;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-item {
+            margin: 0 20px;
+            position: relative;
+        }
+
+        .nav-link {
+            font-weight: 600;
+            color: #2c3e50;
+            padding: 10px 0;
+            transition: color 0.3s;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .nav-link:hover {
+            color: #e74c3c;
+        }
+
+        .nav-link.active {
+            color: #e74c3c;
+            border-bottom: 2px solid #e74c3c;
+        }
+
+        .icons {
+            display: flex;
+            align-items: center;
+        }
+
+        .icon {
+            margin-left: 20px;
+            font-size: 20px;
+            cursor: pointer;
+            position: relative;
+            color: #FF8C00;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: #FF8C00;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Enhanced Hero Section with Dynamic Background */
+        .hero {
+            height: 900px;
+            position: relative;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 20px;
+            overflow: hidden;
+            perspective: 1000px;
+        }
+
+        .hero-background-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            overflow: hidden;
+        }
+
+        .hero-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            transition: transform 1.5s ease-in-out;
+            transform: translateX(0);
+        }
+
+        .hero-background.next {
+            transform: translateX(100%);
+        }
+
+        .hero-background.active {
+            transform: translateX(0);
+        }
+
+        .hero-content {
+            max-width: 800px;
+            text-align: center;
+            transform-style: preserve-3d;
+            animation: float 6s ease-in-out infinite;
+            z-index: 1;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotateX(5deg) rotateY(5deg); }
+            50% { transform: translateY(-20px) rotateX(-5deg) rotateY(-5deg); }
+        }
+
+     .hero h1 {
+        font-size: 70px;
+        margin-bottom: 30px;
+        text-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+        transform: translateZ(50px);
+        font-weight: 900;
+        letter-spacing: 2px;
+        background: linear-gradient(135deg, #e74c3c, #ff0000);
+       -webkit-background-clip: text;
+        background-clip: text;
+       -webkit-text-fill-color: transparent;
+        color: transparent;
+}
+        .hero p {
+            font-size: 22px;
+            max-width: 700px;
+            margin: 0 auto 30px;
+            transform: translateZ(30px);
+            font-weight: 600;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            color: #f8f9fa;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-weight: 600;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            display: inline-block;
+            cursor: pointer;
+            text-decoration: none;
+            border: none;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+            transform: translateZ(40px);
+        }
+
+        .btn:hover {
+            transform: translateY(-5px) translateZ(40px);
+            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.6);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #2c3e50, #1a252f);
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #1a252f, #2c3e50);
+        }
+
+        /* Moved Quote Section - Centered without black background */
+        .quote-section {
+            max-width: 700px;
+            margin: 20px auto 30px;
+            text-align: center;
+            transform: translateZ(20px);
+            color: white;
+            font-style: italic;
+            font-size: 25px;
+            text-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+            font-weight: 400;
+            padding: 30px;
+        }
+
+        /* Moving Text Banner */
+        .moving-text-container {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: rgba(231, 76, 60, 0.8);
+            overflow: hidden;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            z-index: 1;
+        }
+
+        .moving-text {
+            white-space: nowrap;
+            animation: moveText 25s linear infinite;
+            color: white;
+            font-weight: 600;
+            padding-left: 100%;
+            font-size: 18px;
+        }
+
+        @keyframes moveText {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-100%, 0); }
+        }
+
+        /* Trail Map Section */
+        .trail-map-section {
+            padding: 80px 0;
+            background-color: #0F0E0E;
+        }
+
+        .trail-map-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .trail-map-wrapper {
+            position: relative;
+            height: 600px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        #trail-map {
+            height: 100%;
+            width: 100%;
+            z-index: 1;
+        }
+
+        /* New Sections: Adventures, History, Achievements */
+        .features-section {
+            padding: 80px 0;
+            background-color: #0F0E0E;
+        }
+
+        .features-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        .feature-card {
+            background: #1a1a1a;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+            text-align: center;
+            padding: 30px 20px;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px) rotateX(5deg);
+        }
+
+        .feature-info {
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .feature-info h3 {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: white;
+        }
+        .feature-card .btn {
+            padding: 10px 10px;
+            font-size: 14px;
+            min-width: 140px;
+            text-align: center;
+            display: inline-block;
+            width: 100%;
+            max-width: 180px;
+        }
+
+        .feature-info p {
+            color: #f8f9fa;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        /* Main Content Sections */
+        .section {
+            padding: 80px 0;
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+            color: white;
+        }
+
+        .section-title h2 {
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+
+        .section-title p {
+            color: #ccc;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Product Grid - Centered with 3 items */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(280px, 1fr));
+            gap: 25px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .product-card {
+            background-color: #1a1a1a;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+            transform-style: preserve-3d;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px) rotateX(5deg);
+        }
+
+        .product-img {
+            height: 300px;
+            background-color: #2a2a2a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .product-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .product-card:hover .product-img img {
+            transform: scale(1.1);
+        }
+
+        .product-info {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .product-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .product-price {
+            color: #e74c3c;
+            font-weight: 700;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        /* Footer Styles */
+        .footer {
+            background-color: transparent;
+            color: #fff;
+            padding: 5px 0 5px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 10px;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1001;
+            overflow-y: auto;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 50px 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: #1a1a1a;
+            border-radius: 8px;
+            max-width: 900px;
+            width: 100%;
+            padding: 30px;
+            position: relative;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #7f8c8d;
+            transition: color 0.3s;
+        }
+
+        .close-modal:hover {
+            color: #e74c3c;
+        }
+
+        .modal-body {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .modal-image {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .modal-image img {
+            width: 100%;
+            border-radius: 8px;
+        }
+
+        .modal-details {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .modal-details h3 {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .modal-description {
+            margin-bottom: 20px;
+            line-height: 1.6;
+            color: #ccc;
+        }
+
+        .specs-list {
+            margin-bottom: 25px;
+        }
+
+        .specs-list li {
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed #333;
+            padding-bottom: 8px;
+        }
+
+        .spec-name {
+            font-weight: 600;
+            color: white;
+        }
+
+        .spec-value {
+            color: #ccc;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .quantity-label {
+            margin-right: 15px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            border: 1px solid #444;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .quantity-btn {
+            background: #333;
+            border: none;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: white;
+        }
+
+        .quantity-input {
+            width: 50px;
+            height: 30px;
+            border: none;
+            text-align: center;
+            font-weight: 600;
+            background: #222;
+            color: white;
+        }
+
+        /* Enhanced Cart Modal Styles */
+        .cart-modal .modal-content {
+            max-width: 800px;
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 15px;
+        }
+
+        .cart-items {
+            margin-bottom: 30px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .cart-item {
+            display: flex;
+            padding: 15px 0;
+            border-bottom: 1px solid #333;
+            position: relative;
+        }
+
+        .cart-item-img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-right: 20px;
+        }
+
+        .cart-item-details {
+            flex: 1;
+        }
+
+        .cart-item-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        .cart-item-price {
+            color: #e74c3c;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .cart-item-quantity {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .quantity-controls-small {
+            display: flex;
+            align-items: center;
+            border: 1px solid #444;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-right: 15px;
+        }
+
+        .quantity-btn-small {
+            background: #333;
+            border: none;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: white;
+        }
+
+        .quantity-input-small {
+            width: 40px;
+            height: 25px;
+            border: none;
+            text-align: center;
+            font-weight: 600;
+            background: #222;
+            color: white;
+        }
+
+        .cart-item-remove {
+            color: #e74c3c;
+            background: none;
+            border: none;
+            cursor: pointer;
+            margin-left: auto;
+        }
+
+        .cart-item-total {
+            font-weight: 600;
+            color: white;
+        }
+
+        .cart-summary {
+            border-top: 2px solid #333;
+            padding-top: 20px;
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .cart-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        /* Customer Form Styles */
+        .customer-form {
+            margin-top: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #444;
+            border-radius: 4px;
+            font-size: 16px;
+            background: #222;
+            color: white;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        /* Payment Methods */
+        .payment-methods {
+            margin: 20px 0;
+        }
+
+        .payment-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .payment-option {
+            flex: 1;
+            min-width: 120px;
+            text-align: center;
+            padding: 15px;
+            border: 2px solid #444;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .payment-option.selected {
+            border-color: #e74c3c;
+            background-color: rgba(231, 76, 60, 0.1);
+        }
+
+        .payment-icon {
+            height: 40px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .payment-icon img {
+            max-height: 100%;
+            max-width: 100%;
+            object-fit: contain;
+        }
+
+        .payment-option.selected .payment-icon {
+            color: #e74c3c;
+        }
+
+        .payment-details {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 5px;
+            display: none;
+        }
+
+        /* Payment Details Section */
+        .payment-details-section {
+            background: #222;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border: 1px solid #333;
+            display: none;
+        }
+
+        .payment-details-section.active {
+            display: block;
+        }
+
+        .payment-details-section h4 {
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .payment-info {
+            margin-bottom: 15px;
+        }
+
+        .payment-info p {
+            margin-bottom: 10px;
+            color: #ccc;
+        }
+
+        .payment-info strong {
+            color: white;
+        }
+
+        /* Checkout Modal Styles */
+        .checkout-modal .modal-content {
+            max-width: 600px;
+        }
+
+        .checkout-summary {
+            background: #222;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .checkout-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            color: #ccc;
+        }
+
+        .checkout-total {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            font-size: 18px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #444;
+            color: white;
+        }
+
+        /* Story Modal Styles */
+        .story-modal .modal-content {
+            max-width: 800px;
+        }
+
+        .story-modal .modal-body {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .story-modal .modal-image {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .story-modal .modal-details {
+            width: 100%;
+        }
+
+        .story-modal .modal-description {
+            font-size: 18px;
+            line-height: 1.8;
+            color: #ccc;
+        }
+
+        /* Profile Section Styles - UPDATED */
+        .profile-section {
+            padding: 80px 0;
+            background-color: #0F0E0E;
+        }
+
+        .profile-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #1a1a1a;
+            border-radius: 8px;
+            padding: 40px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .profile-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: #333;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: #e74c3c;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            border: 3px solid #e74c3c;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+
+        .profile-avatar:hover img {
+            transform: scale(1.05);
+        }
+
+        .profile-avatar:hover::after {
+            content: 'Change Photo';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .profile-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .profile-field {
+            margin-bottom: 20px;
+        }
+
+        .profile-label {
+            font-weight: 600;
+            color: #e74c3c;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .profile-value {
+            color: white;
+            padding: 10px;
+            background: #222;
+            border-radius: 4px;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+        }
+
+        .profile-empty {
+            color: #7f8c8d;
+            font-style: italic;
+        }
+
+        /* Profile Actions */
+        .profile-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        /* Hamburger Menu */
+        .hamburger {
+            display: none;
+            cursor: pointer;
+        }
+
+        /* Photo Adjustment Modal Styles */
+        .photo-adjustment-modal .modal-content {
+            max-width: 700px;
+        }
+
+        .photo-adjustment-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .photo-preview-container {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            overflow: hidden;
+            position: relative;
+            border: 3px solid #e74c3c;
+            margin-bottom: 20px;
+        }
+
+        .photo-preview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .adjustment-controls {
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .adjustment-slider {
+            margin-bottom: 20px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            color: white;
+            font-weight: 600;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            -webkit-appearance: none;
+            background: #333;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #e74c3c;
+            cursor: pointer;
+        }
+
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #e74c3c;
+            cursor: pointer;
+            border: none;
+        }
+
+        .photo-adjustment-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .product-grid {
+                grid-template-columns: repeat(2, minmax(280px, 1fr));
+                max-width: 700px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .nav-menu {
+                position: fixed;
+                left: -100%;
+                top: 90px;
+                flex-direction: column;
+                background-color: #0F0E0E;
+                width: 100%;
+                text-align: center;
+                transition: 0.3s;
+                box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+                padding: 20px 0;
+            }
+
+            .nav-menu.active {
+                left: 0;
+            }
+
+            .nav-item {
+                margin: 15px 0;
+            }
+
+            .hamburger {
+                display: block;
+                cursor: pointer;
+            }
+
+            .hamburger.active .bar:nth-child(2) {
+                opacity: 0;
+            }
+
+            .hamburger.active .bar:nth-child(1) {
+                transform: translateY(8px) rotate(45deg);
+            }
+
+            .hamburger.active .bar:nth-child(3) {
+                transform: translateY(-8px) rotate(-45deg);
+            }
+
+            .bar {
+                display: block;
+                width: 25px;
+                height: 3px;
+                margin: 5px auto;
+                transition: all 0.3s ease-in-out;
+                background-color: white;
+            }
+
+            .hero h1 {
+                font-size: 60px;
+            }
+
+            .hero p {
+                font-size: 20px;
+            }
+
+            .quote-section {
+                max-width: 90%;
+                margin: 30px auto;
+                font-size: 22px;
+            }
+
+            .modal-body {
+                flex-direction: column;
+            }
+
+            .features-container {
+                grid-template-columns: 1fr;
+            }
+
+            .product-grid {
+                grid-template-columns: 1fr;
+                max-width: 400px;
+            }
+
+            .modal-actions {
+                flex-direction: column;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .payment-options {
+                flex-direction: column;
+            }
+
+            .profile-info {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .photo-preview-container {
+                width: 250px;
+                height: 250px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .product-grid {
+                grid-template-columns: 1fr;
+                max-width: 400px;
+            }
+
+            .hero h1 {
+                font-size: 48px;
+            }
+
+            .hero p {
+                font-size: 18px;
+            }
+
+            .quote-section {
+                font-size: 20px;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+                gap: 20px;
+            }
+
+            .trail-map-wrapper {
+                height: 400px;
+            }
+
+            .photo-preview-container {
+                width: 200px;
+                height: 200px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 36px;
+            }
+
+            .quote-section {
+                font-size: 18px;
+            }
+
+            .photo-preview-container {
+                width: 180px;
+                height: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Section -->
+    <header>
+        <div class="top-bar">
+            <div class="container"></div>
+        </div>
+        <div class="container">
+            <div class="header-content">
+                <a href="#" class="logo">Pedal<span>Legacy</span></a>
+
+                <ul class="nav-menu">
+                    <li class="nav-item"><a href="#home" class="nav-link active">Home</a></li>
+                    <li class="nav-item"><a href="#trail-map" class="nav-link">Trail Map</a></li>
+                    <li class="nav-item"><a href="#road-bikes" class="nav-link">Road Bikes</a></li>
+                    <li class="nav-item"><a href="#gravel-bikes" class="nav-link">Gravel Bikes</a></li>
+                    <li class="nav-item"><a href="#mountain-bikes" class="nav-link">Mountain Bikes</a></li>
+                    <li class="nav-item"><a href="#parts-accessories" class="nav-link">Parts & Accessories</a></li>
+                    <li class="nav-item"><a href="#clothing" class="nav-link">Clothing</a></li>
+                    <li class="nav-item"><a href="#profile" class="nav-link">Profile</a></li>
+                </ul>
+
+                <div class="icons">
+                    <div class="icon cart-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-count">0</span>
+                    </div>
+                </div>
+
+                <div class="hamburger">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section with Dynamic Background -->
+    <section id="home" class="section active">
+        <div class="hero">
+            <div class="hero-background-container" id="hero-background-container">
+                <!-- Backgrounds will be added dynamically -->
+            </div>
+            <div class="hero-content">
+                <h1>Ride The Extra Mile</h1>
+
+                <!-- Moved Quote Section - Centered without black background -->
+                <div class="quote-section">
+                    <p>"Fueling your love for bikes with the gear, guides, and stories that inspire every journey."</p>
+                </div>
+            </div>
+
+            <!-- Moving Text Banner -->
+            <div class="moving-text-container">
+                <div class="moving-text">
+                    <i class="fas"></i> Every pedal stroke is a step closer to strength, freedom, and discovery.
+                    <i class="fas"></i> On a bike, the road becomes a teacher, the wind a companion, and the journey the reward.
+                </div>
+            </div>
+        </div>
+
+        <!-- New Features Section: Adventures, History, Achievements -->
+        <div class="features-section">
+            <div class="container">
+                <div class="section-title">
+                    <h2>Our Journey</h2>
+                    <p>Discover what makes Pedal Legacy more than just a bicycle shop</p>
+                </div>
+
+                <div class="features-container">
+                    <div class="feature-card">
+                        <div class="feature-info">
+                            <h3>Adventures</h3>
+                            <a href="#" class="btn view-story" data-story="adventures">Explore Adventures</a>
+                        </div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-info">
+                            <h3>History</h3>
+                            <a href="#" class="btn view-story" data-story="history">Our Story</a>
+                        </div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-info">
+                            <h3>Achievements</h3>
+                            <a href="#" class="btn view-story" data-story="achievements">Our Achievements</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trail Map Section -->
+    <section id="trail-map" class="section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Trail Map</h2>
+                <p>Discover and explore the best biking trails in your area</p>
+            </div>
+
+            <div class="trail-map-container">
+                <div class="trail-map-wrapper">
+                    <div id="trail-map"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Road Bikes Section -->
+    <section id="road-bikes" class="section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Road Bikes</h2>
+                <p>Engineered for speed and performance on paved surfaces</p>
+            </div>
+
+            <div class="product-grid">
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/1200x/a9/b9/22/a9b922c33cdf92e6a25f1c55542316a3.jpg" alt="Road Bike 1">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">AeroSpeed Pro</h3>
+                        <p class="product-price">₱64,499.00</p>
+                        <a href="#" class="btn view-details" data-product="aerospeed-pro">View Details</a>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/1200x/4f/6a/ce/4f6aced4d533ffdaae929706de2411c7.jpg" alt="Road Bike 2">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Endurance Racer</h3>
+                        <p class="product-price">₱80,000.00</p>
+                        <a href="#" class="btn view-details" data-product="endurance-racer">View Details</a>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/1200x/ea/76/2f/ea762f73369cdc30fa48a4b0cb83ecf9.jpg" alt="Road Bike 3">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Carbon Lightweight</h3>
+                        <p class="product-price">₱51,971.00</p>
+                        <a href="#" class="btn view-details" data-product="carbon-lightweight">View Details</a>
+                    </div>
+                </div>
+                <!-- New Road Bikes -->
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/736x/8f/b8/98/8fb898da0edd0e3d14b5e6ed7dca7c9f.jpg" alt="Road Bike 4">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Velocity Pro</h3>
+                        <p class="product-price">₱33,452.00</p>
+                        <a href="#" class="btn view-details" data-product="velocity-pro">View Details</a>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/1200x/1d/21/40/1d214027b413459c8ee8484106284913.jpg" alt="Road Bike 5">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Urban Commuter</h3>
+                        <p class="product-price">₱28,000.00</p>
+                        <a href="#" class="btn view-details" data-product="urban-commuter">View Details</a>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/1200x/90/38/de/9038de0ee20a2c642a7f9ab288034ca4.jpg" alt="Road Bike 6">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Pro Carbon Racer</h3>
+                        <p class="product-price">₱51,222.00</p>
+                        <a href="#" class="btn view-details" data-product="pro-carbon-racer">View Details</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gravel Bikes Section -->
+    <section id="gravel-bikes" class="section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Gravel Bikes</h2>
+                <p>Versatile bikes designed for on and off-road adventures</p>
+            </div>
+
+            <div class="product-grid">
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/1200x/c4/94/43/c4944385ca84706f501f8fd33108d288.jpg" alt="Gravel Bike 1">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Adventure Seeker</h3>
+                        <p class="product-price">₱177,750.00</p>
+                        <a href="#" class="btn view-details" data-product="adventure-seeker">View Details</a>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/1200x/0c/9d/b0/0c9db0c51de039afbfd4602bf55a7ecc.jpg" alt="Gravel Bike 2">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Trail Explorer</h3>
+                        <p class="product-price">₱126,000.99</p>
+                        <a href="#" class="btn view-details" data-product="trail-explorer">View Details</a>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/1200x/49/26/15/492615709d2d47f019181c5e23370c87.jpg" alt="Gravel Bike 3">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">All-Terrain Pro</h3>
+                        <p class="product-price">₱139,000.99</p>
+                        <a href="#" class="btn view-details" data-product="all-terrain-pro">View Details</a>
+                    </div>
+                </div>
+                <!-- New Gravel Bikes -->
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/736x/b2/d4/a7/b2d4a7de8551b533332b97eea6401e3b.jpg" alt="Gravel Bike 4">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Explorer X1</h3>
+                        <p class="product-price">₱75,000.99</p>
+                        <a href="#" class="btn view-details" data-product="explorer-x1">View Details</a>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/736x/06/b8/e8/06b8e822bb4dbaa09d7db163d0cc7c0d.jpg" alt="Gravel Bike 5">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Trail Master</h3>
+                        <p class="product-price">₱62,540.00</p>
+                        <a href="#" class="btn view-details" data-product="trail-master">View Details</a>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/1200x/e1/19/92/e11992477bf6ad70885b5f8fe6d60d3d.jpg" alt="Gravel Bike 6">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Adventure X Pro</h3>
+                        <p class="product-price">₱47,000.00</p>
+                        <a href="#" class="btn view-details" data-product="adventure-x-pro">View Details</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mountain Bikes Section -->
+    <section id="mountain-bikes" class="section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Mountain Bikes</h2>
+                <p>Built to handle the toughest trails and terrain</p>
+            </div>
+
+            <div class="product-grid">
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/736x/23/60/6d/23606db7181e9e03ad3f7621836c11bd.jpg" alt="Mountain Bike 1">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Trail Blazer</h3>
+                        <p class="product-price">₱149,999.00</p>
+                        <a href="#" class="btn view-details" data-product="trail-blazer">View Details</a>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/736x/52/1c/92/521c92de2c79b889071808aa1363fd75.jpg" alt="Mountain Bike 2">
+                    </div>                    <div class="product-info">
+                        <h3 class="product-title">Downhill Dominator</h3>
+                        <p class="product-price">₱125,000.00</p>
+                        <a href="#" class="btn view-details" data-product="downhill-dominator">View Details</a>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/736x/ea/8d/b5/ea8db5721368daed2c7f317da20c5e41.jpg" alt="Mountain Bike 3">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Enduro Expert</h3>
+                        <p class="product-price">₱110,500.00</p>
+                        <a href="#" class="btn view-details" data-product="enduro-expert">View Details</a>
+                    </div>
+                </div>
+                <!-- New Mountain Bikes -->
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/1200x/1e/21/82/1e2182d25d26fb2597abde1a4a8ad86a.jpg" alt="Mountain Bike 4">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Trail Dominator</h3>
+                        <p class="product-price">₱98,750.00</p>
+                        <a href="#" class="btn view-details" data-product="trail-dominator">View Details</a>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/736x/ef/78/c4/ef78c4eb94304c1aa786e643ec49c25e.jpg" alt="Mountain Bike 5">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">All-Mountain Pro</h3>
+                        <p class="product-price">₱89,000.00</p>
+                        <a href="#" class="btn view-details" data-product="all-mountain-pro">View Details</a>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/736x/0b/1b/05/0b1b05487a68371678d4ec4ea87f1327.jpg" alt="Mountain Bike 6">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">XC Racer Elite</h3>
+                        <p class="product-price">₱135,000.00</p>
+                        <a href="#" class="btn view-details" data-product="xc-racer-elite">View Details</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Parts & Accessories Section -->
+    <section id="parts-accessories" class="section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Parts & Accessories</h2>
+                <p>Upgrade and maintain your bike with our premium components</p>
+            </div>
+
+            <div class="product-grid">
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/1200x/e7/29/d5/e729d5a7a5629b5e9aadf34ce1481e24.jpg" alt="Bike Helmet">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Premium Saddle</h3>
+                        <p class="product-price">₱18,500.00</p>
+                        <a href="#" class="btn view-details" data-product="premium-saddle">View Details</a>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/1200x/61/80/7d/61807d62c2fc3c1787056b7d58f82225.jpg" alt="Bike Pedals">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Carbon Frame</h3>
+                        <p class="product-price">₱45,000.00</p>
+                        <a href="#" class="btn view-details" data-product="carbon-frame">View Details</a>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/736x/cb/86/82/cb8682ddd782ca3511bf04acc511301e.jpg" alt="Bike Computer">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Performance Wheels</h3>
+                        <p class="product-price">₱32,500.00</p>
+                        <a href="#" class="btn view-details" data-product="performance-wheels">View Details</a>
+                    </div>
+                </div>
+                <!-- New Parts & Accessories -->
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://brink.uk/cdn/shop/files/Fox-38-Factory-29-Grip-X2-Fork-2025-BRINK-2.jpg?v=1739358382&width=1946" alt="Bike Computer">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">CYKL Cockpit</h3>
+                        <p class="product-price">₱28,095.00</p>
+                        <a href="#" class="btn view-details" data-product="carbon-handlebars">View Details</a>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://images-na.ssl-images-amazon.com/images/I/21zJPpEs8-L._SX600_.jpg" alt="Bike Helmet">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">MTB Air Suspension Fork </h3>
+                        <p class="product-price">₱22,499.00</p>
+                        <a href="#" class="btn view-details" data-product="pro-cycling-shoes">View Details</a>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://contents.mediadecathlon.com/p2392082/sq/k$40b6a599e92456e3b6dc38dc94f258fa/mountain-bike-helmet-expl-50-black-rockrider-8530112.jpg?f=700x700&format=auto" alt="Bike Pedals">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Mountain Bike Helmet</h3>
+                        <p class="product-price">₱8,790.00</p>
+                        <a href="#" class="btn view-details" data-product="aero-helmet">View Details</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Clothing Section -->
+    <section id="clothing" class="section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Cycling Clothing</h2>
+                <p>High-performance apparel for comfort and efficiency</p>
+            </div>
+
+            <div class="product-grid">
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/1200x/98/ee/f6/98eef6a4b6ca1aa72f80afa7672bb152.jpg" alt="Cycling Jersey & Bib Shorts">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Lecol Cycling Jersey & Bib Shorts</h3>
+                        <p class="product-price">₱12,499.00</p>
+                        <a href="#" class="btn view-details" data-product="lecol-jersey-shorts">View Details</a>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/1200x/0f/57/44/0f57440f1c2418a878f06e594a762a73.jpg" alt="Bib Shorts">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Castel Cycling Jersey & Bib Shorts</h3>
+                        <p class="product-price">₱15,799.00</p>
+                        <a href="#" class="btn view-details" data-product="castel-jersey-shorts">View Details</a>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/1200x/55/41/06/554106dec82065bded6faec09f3ac17f.jpg" alt="Cycling Jacket">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Cheji Jersey & Bib Shorts</h3>
+                        <p class="product-price">₱9,890.00</p>
+                        <a href="#" class="btn view-details" data-product="cheji-jersey-shorts">View Details</a>
+                    </div>
+                </div>
+                <!-- New Clothing -->
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/736x/3a/d9/7c/3ad97cc83ee766ad4106f5d6a20a217d.jpg" alt="MILOTO Women Cycling">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">MILOTO Women Cycling</h3>
+                        <p class="product-price">₱8,599.00</p>
+                        <a href="#" class="btn view-details" data-product="miloto-women-cycling">View Details</a>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/736x/99/d6/e5/99d6e5bac80ff84e446e98329fb9b759.jpg" alt="MTB Cycling">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">MTB Cycling</h3>
+                        <p class="product-price">₱7,999.00</p>
+                        <a href="#" class="btn view-details" data-product="mtb-cycling">View Details</a>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="https://i.pinimg.com/736x/60/5c/6b/605c6b7c8a912c0a41ba6c3dd0851312.jpg" alt="Baleaf Women Short Sleeve & Padded Shorts">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Baleaf Women Short Sleeve</h3>
+                        <p class="product-price">₱5,900.00</p>
+                        <a href="#" class="btn view-details" data-product="baleaf-women-short-sleeve">View Details</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Profile Section -->
+    <section id="profile" class="section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Your Profile</h2>
+                <p>Manage your personal information and preferences</p>
+            </div>
+
+            <div class="profile-container">
+                <div class="profile-header">
+                    <div class="profile-avatar" id="profile-avatar">
+                        <i class="fas fa-user" id="profile-icon"></i>
+                        <!-- Hidden file input for photo upload -->
+                        <input type="file" id="profile-photo-input" class="file-input" accept="image/*" style="display: none;">
+                    </div>
+                    <h3 style="color: white;">Your Profile Information</h3>
+                </div>
+
+                <div class="profile-info">
+                    <div class="profile-field">
+                        <span class="profile-label">Full Name</span>
+                        <div class="profile-value profile-empty">Not provided</div>
+                    </div>
+
+                    <div class="profile-field">
+                        <span class="profile-label">Address</span>
+                        <div class="profile-value profile-empty">Not provided</div>
+                    </div>
+
+                    <div class="profile-field">
+                        <span class="profile-label">Age</span>
+                        <div class="profile-value profile-empty">Not provided</div>
+                    </div>
+
+                    <div class="profile-field">
+                        <span class="profile-label">ZIP Code</span>
+                        <div class="profile-value profile-empty">Not provided</div>
+                    </div>
+
+                    <div class="profile-field">
+                        <span class="profile-label">Country</span>
+                        <div class="profile-value profile-empty">Not provided</div>
+                    </div>
+
+                    <div class="profile-field">
+                        <span class="profile-label">Phone Number</span>
+                        <div class="profile-value profile-empty">Not provided</div>
+                    </div>
+
+                    <div class="profile-field">
+                        <span class="profile-label">Email Address</span>
+                        <div class="profile-value profile-empty">Not provided</div>
+                    </div>
+                </div>
+
+                <div class="profile-actions">
+                    <button class="btn" id="edit-profile">Edit Profile</button>
+                    <button class="btn btn-secondary" id="save-changes">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Section -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2021 @ Pedal Legacy. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Product Detail Modal -->
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="modal-body">
+                <div class="modal-image">
+                    <img id="modal-img" src="" alt="Product Image">
+                </div>
+                <div class="modal-details">
+                    <h3 id="modal-title"></h3>
+                    <div class="modal-description" id="modal-description"></div>
+                    <ul class="specs-list" id="modal-specs"></ul>
+                    <div class="quantity-selector">
+                        <span class="quantity-label">Quantity:</span>
+                        <div class="quantity-controls">
+                            <button class="quantity-btn decrease">-</button>
+                            <input type="number" class="quantity-input" value="1" min="1" max="10">
+                            <button class="quantity-btn increase">+</button>
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Cart Modal -->
+    <div id="cart-modal" class="modal cart-modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="cart-header">
+                <h2>Your Shopping Cart</h2>
+                <span id="cart-item-count">0 items</span>
+            </div>
+
+            <div class="cart-items" id="cart-items">
+                <!-- Cart is now empty -->
+                <p style="text-align: center; padding: 40px; color: #ccc;">Your cart is empty</p>
+            </div>
+            <div class="cart-summary">
+                <div class="cart-total">
+                    <span>Total:</span>
+                    <span id="cart-total">₱0.00</span>
+                </div>
+                <div class="cart-actions">
+                    <button class="btn" id="checkout-btn">Checkout</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkout-modal" class="modal checkout-modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Checkout</h2>
+            <div class="checkout-summary">
+                <h3>Order Summary</h3>
+                <div id="checkout-items">
+                    <!-- Checkout items will be populated here -->
+                </div>
+                <div class="checkout-total">
+                    <span>Total:</span>
+                    <span id="checkout-total">₱0.00</span>
+                </div>
+            </div>
+            <div class="customer-form">
+                <h3>Customer Information</h3>
+                <form id="customer-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="first-name">First Name</label>
+                            <input type="text" class="form-input" id="first-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="last-name">Last Name</label>
+                            <input type="text" class="form-input" id="last-name" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="email">Email</label>
+                        <input type="email" class="form-input" id="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="phone">Phone</label>
+                        <input type="tel" class="form-input" id="phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="address">Address</label>
+                        <input type="text" class="form-input" id="address" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="city">City</label>
+                            <input type="text" class="form-input" id="city" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="zip">ZIP Code</label>
+                            <input type="text" class="form-input" id="zip" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="country">Country</label>
+                        <input type="text" class="form-input" id="country" required>
+                    </div>
+
+                    <!-- Payment Methods Section with fixed logos -->
+                    <div class="payment-methods">
+                        <h3>Payment Method</h3>
+                        <div class="payment-options">
+                            <div class="payment-option" data-method="credit-card">
+                                <div class="payment-icon">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Visa_Inc._logo.svg" alt="Visa">
+                                </div>
+                                <div>Credit Card</div>
+                            </div>
+                            <div class="payment-option" data-method="gcash">
+                                <div class="payment-icon">
+                                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSU3hFvvnNeFYhsNG6n4Yz6BU4_xWbFM1dbA&s" alt="GCash">
+                                </div>
+                                <div>GCash</div>
+                            </div>
+                            <div class="payment-option" data-method="paypal">
+                                <div class="payment-icon">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg" alt="PayPal">
+                                </div>
+                                <div>PayPal</div>
+                            </div>
+                            <div class="payment-option" data-method="bank-transfer">
+                                <div class="payment-icon">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/1200px-Mastercard-logo.svg.png" alt="Bank Transfer">
+                                </div>
+                                <div>Bank Transfer</div>
+                            </div>
+                        </div>
+
+                        <!-- Payment Details Section -->
+                        <div class="payment-details-section" id="payment-details">
+                            <h4>Payment Details</h4>
+                            <div class="payment-info" id="credit-card-info">
+                                <p><strong>Credit Card Payment</strong></p>
+                                <p>We accept Visa, MasterCard, and American Express.</p>
+                                <p>Your payment will be processed securely through our payment gateway.</p>
+                                <p>Please have your card details ready on the next screen.</p>
+                            </div>
+                            <div class="payment-info" id="gcash-info">
+                                <p><strong>GCash Payment</strong></p>
+                                <p>Send payment to GCash number: <strong>0917 123 4567</strong></p>
+                                <p>Account Name: <strong>Pedal Legacy Inc.</strong></p>
+                                <p>Please include your order number in the reference field.</p>
+                                <p>Payment confirmation may take up to 24 hours.</p>
+                            </div>
+                            <div class="payment-info" id="paypal-info">
+                                <p><strong>PayPal Payment</strong></p>
+                                <p>Send payment to PayPal account: <strong>paypal.me/pedallegacy</strong></p>
+                                <p>Account Name: <strong>Pedal Legacy Inc.</strong></p>
+                                <p>Please include your order number in the payment note.</p>
+                                <p>International payments are accepted.</p>
+                            </div>
+                            <div class="payment-info" id="bank-transfer-info">
+                                <p><strong>Bank Transfer</strong></p>
+                                <p>Bank: <strong>Bank of the Philippine Islands (BPI)</strong></p>
+                                <p>Account Number: <strong>1234-5678-90</strong></p>
+                                <p>Account Name: <strong>Pedal Legacy Inc.</strong></p>
+                                <p>Please email the deposit slip to payments@pedallegacy.com</p>
+                                <p>Processing may take 1-2 business days.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn" id="place-order">Place Order</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Confirmation Modal -->
+    <div id="order-confirmation-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="modal-body">
+                <div class="modal-details" style="text-align: center;">
+                    <h2>Thank You For Your Order!</h2>
+                    <p>Your order has been placed successfully. You will receive a confirmation email shortly.</p>
+                    <p>Order ID: <span id="order-id"></span></p>
+                    <button class="btn" id="continue-shopping-confirm">Continue Shopping</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Story Detail Modal -->
+    <div id="story-modal" class="modal story-modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="modal-body">
+                <div class="modal-image">
+                    <img id="story-img" src="" alt="Story Image">
+                </div>
+                <div class="modal-details">
+                    <h3 id="story-title"></h3>
+                    <div class="modal-description" id="story-description"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Edit Modal -->
+    <div id="profile-edit-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Edit Profile</h2>
+            <div class="customer-form">
+                <form id="profile-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="profile-first-name">First Name</label>
+                            <input type="text" class="form-input" id="profile-first-name">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="profile-last-name">Last Name</label>
+                            <input type="text" class="form-input" id="profile-last-name">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="profile-address">Address</label>
+                        <input type="text" class="form-input" id="profile-address">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="profile-age">Age</label>
+                            <input type="number" class="form-input" id="profile-age" min="1" max="120">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="profile-zip">ZIP Code</label>
+                            <input type="text" class="form-input" id="profile-zip">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="profile-country">Country</label>
+                        <input type="text" class="form-input" id="profile-country">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="profile-phone">Phone Number</label>
+                        <input type="tel" class="form-input" id="profile-phone">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="profile-email">Email Address</label>
+                        <input type="email" class="form-input" id="profile-email">
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn" id="save-profile">Save Profile</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Photo Adjustment Modal -->
+    <div id="photo-adjustment-modal" class="modal photo-adjustment-modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Adjust Profile Photo</h2>
+            <div class="photo-adjustment-container">
+                <div class="photo-preview-container">
+                    <img id="photo-preview" class="photo-preview" src="" alt="Profile Photo Preview">
+                </div>
+                <div class="adjustment-controls">
+                    <div class="adjustment-slider">
+                        <div class="slider-label">
+                            <span>Size</span>
+                            <span id="size-value">100%</span>
+                        </div>
+                        <input type="range" min="50" max="150" value="100" class="slider" id="size-slider">
+                    </div>
+                    <div class="adjustment-slider">
+                        <div class="slider-label">
+                            <span>Horizontal Position</span>
+                            <span id="left-value">0%</span>
+                        </div>
+                        <input type="range" min="-50" max="50" value="0" class="slider" id="left-slider">
+                    </div>
+                    <div class="adjustment-slider">
+                        <div class="slider-label">
+                            <span>Vertical Position</span>
+                            <span id="right-value">0%</span>
+                        </div>
+                        <input type="range" min="-50" max="50" value="0" class="slider" id="right-slider">
+                    </div>
+                    <div class="adjustment-slider">
+                        <div class="slider-label">
+                            <span>Rotation</span>
+                            <span id="rotation-value">0°</span>
+                        </div>
+                        <input type="range" min="-180" max="180" value="0" class="slider" id="rotation-slider">
+                    </div>
+                </div>
+                <div class="photo-adjustment-actions">
+                    <button class="btn btn-secondary" id="discard-changes">Discard</button>
+                    <button class="btn" id="save-photo">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Background images for cycling theme
+        const backgroundImages = [
+            'https://i.pinimg.com/1200x/3e/93/b3/3e93b3326b403839b8f53d75cedd4f91.jpg',
+            'https://i.pinimg.com/1200x/7d/c6/d3/7dc6d343586f20be76e90995268858fc.jpg',
+            'https://i.pinimg.com/1200x/47/ed/dd/47eddd2591436049e84fa0d6f4b9e853.jpg',
+            'https://i.pinimg.com/1200x/ef/00/24/ef00247d277fc79e9eae3428c57a3db4.jpg',
+            'https://i.pinimg.com/1200x/6a/b7/06/6ab706bad26a5b78e8f98ef2b28b00eb.jpg'
+        ];
+
+        // Product data - REMOVED "Care" specifications
+        const products = {
+            'aerospeed-pro': {
+                title: 'AeroSpeed Pro Road Bike',
+                images: [
+                    'https://i.pinimg.com/1200x/a9/b9/22/a9b922c33cdf92e6a25f1c55542316a3.jpg'
+                ],
+                price: 64499.00,
+                description: 'The AeroSpeed Pro is engineered for maximum speed and efficiency. With its wind-tunnel tested carbon frame and integrated components, this bike slices through the air with minimal resistance.',
+                specs: [
+                    {name: 'Frame', value: 'OCLV Carbon, Aero Design'},
+                    {name: 'Groupset', value: 'Shimano 105 Di2 12-speed'},
+                    {name: 'Wheels', value: 'Aero Carbon 50mm'},
+                    {name: 'Weight', value: '7.8 kg (17.2 lbs)'}
+                ],
+                category: 'bike'
+            },
+            'endurance-racer': {
+                title: 'Endurance Racer Road Bike',
+                images: [
+                    'https://i.pinimg.com/1200x/4f/6a/ce/4f6aced4d533ffdaae929706de2411c7.jpg'
+                ],
+                price: 80000.00,
+                description: 'Designed for long-distance comfort without sacrificing performance. The Endurance Racer features a slightly more relaxed geometry for all-day riding comfort.',
+                specs: [
+                    {name: 'Frame', value: 'Carbon Fiber, Endurance Geometry'},
+                    {name: 'Groupset', value: 'SRAM Rival eTap AXS Wireless'},
+                    {name: 'Wheels', value: 'Alloy Carbon Hybrid'},
+                    {name: 'Weight', value: '8.3 kg (18.3 lbs)'}
+                ],
+                category: 'bike'
+            },
+            'carbon-lightweight': {
+                title: 'Carbon Lightweight Road Bike',
+                images: [
+                    'https://i.pinimg.com/1200x/ea/76/2f/ea762f73369cdc30fa48a4b0cb83ecf9.jpg'
+                ],
+                price: 51971.00,
+                description: 'Ultra-lightweight carbon frame designed for climbing and speed. The perfect balance of stiffness and comfort for serious cyclists.',
+                specs: [
+                    {name: 'Frame', value: 'High-Modulus Carbon Fiber'},
+                    {name: 'Groupset', value: 'Shimano Ultegra R8100'},
+                    {name: 'Wheels', value: 'Carbon Clincher 45mm'},
+                    {name: 'Weight', value: '7.2 kg (15.9 lbs)'}
+                ],
+                category: 'bike'
+            },
+            'velocity-pro': {
+                title: 'Velocity Pro Road Bike',
+                images: [
+                    'https://i.pinimg.com/736x/8f/b8/98/8fb898da0edd0e3d14b5e6ed7dca7c9f.jpg'
+                ],
+                price: 33452.00,
+                description: 'A versatile road bike that combines performance with everyday usability. Perfect for training, commuting, and weekend rides.',
+                specs: [
+                    {name: 'Frame', value: 'Aluminum Alloy, Carbon Fork'},
+                    {name: 'Groupset', value: 'Shimano 105 R7000'},
+                    {name: 'Wheels', value: 'Alloy Clincher'},
+                    {name: 'Weight', value: '9.1 kg (20.1 lbs)'}
+                ],
+                category: 'bike'
+            },
+            'urban-commuter': {
+                title: 'Urban Commuter Road Bike',
+                images: [
+                    'https://i.pinimg.com/1200x/1d/21/40/1d214027b413459c8ee8484106284913.jpg'
+                ],
+                price: 28000.00,
+                description: 'Designed for city riding with comfort and practicality in mind. Features mounts for racks and fenders for everyday utility.',
+                specs: [
+                    {name: 'Frame', value: 'Steel, Relaxed Geometry'},
+                    {name: 'Groupset', value: 'Shimano Sora R3000'},
+                    {name: 'Wheels', value: 'Alloy with Disc Brakes'},
+                    {name: 'Weight', value: '10.5 kg (23.1 lbs)'}
+                ],
+                category: 'bike'
+            },
+            'pro-carbon-racer': {
+                title: 'Pro Carbon Racer',
+                images: [
+                    'https://i.pinimg.com/1200x/90/38/de/9038de0ee20a2c642a7f9ab288034ca4.jpg'
+                ],
+                price: 51222.00,
+                description: 'Professional-grade carbon racing bike with aerodynamic tube shapes and integrated cockpit for maximum speed.',
+                specs: [
+                    {name: 'Frame', value: 'Monocoque Carbon, Aero Design'},
+                    {name: 'Groupset', value: 'SRAM Force eTap AXS'},
+                    {name: 'Wheels', value: 'Carbon Aero 60mm'},
+                    {name: 'Weight', value: '7.5 kg (16.5 lbs)'}
+                ],
+                category: 'bike'
+            },
+            'adventure-seeker': {
+                title: 'Adventure Seeker Gravel Bike',
+                images: [
+                    'https://i.pinimg.com/1200x/c4/94/43/c4944385ca84706f501f8fd33108d288.jpg'
+                ],
+                price: 177750.00,
+                description: 'Built for exploration beyond paved roads. This gravel bike features wide tire clearance, multiple mounting points, and a comfortable geometry for long days in the saddle.',
+                specs: [
+                    {name: 'Frame', value: 'Carbon Gravel Specific'},
+                    {name: 'Groupset', value: 'SRAM XPLR eTap AXS'},
+                    {name: 'Wheels', value: 'Carbon Gravel, Tubeless Ready'},
+                    {name: 'Tire Clearance', value: 'Up to 50mm'}
+                ],
+                category: 'bike'
+            },
+            'trail-explorer': {
+                title: 'Trail Explorer Gravel Bike',
+                images: [
+                    'https://i.pinimg.com/1200x/0c/9d/b0/0c9db0c51de039afbfd4602bf55a7ecc.jpg'
+                ],
+                price: 126000.99,
+                description: 'A versatile gravel bike that excels on mixed terrain. Features a balanced geometry that is stable on descents yet responsive on climbs.',
+                specs: [
+                    {name: 'Frame', value: 'Titanium, Adventure Geometry'},
+                    {name: 'Groupset', value: 'Shimano GRX 810'},
+                    {name: 'Wheels', value: 'Alloy Gravel, Tubeless'},
+                    {name: 'Tire Clearance', value: 'Up to 45mm'}
+                ],
+                category: 'bike'
+            },
+            'all-terrain-pro': {
+                title: 'All-Terrain Pro Gravel Bike',
+                images: [
+                    'https://i.pinimg.com/1200x/49/26/15/492615709d2d47f019181c5e23370c87.jpg'
+                ],
+                price: 139000.99,
+                description: 'The ultimate gravel machine for technical terrain. With suspension fork compatibility and aggressive geometry, this bike handles the roughest gravel roads with confidence.',
+                specs: [
+                    {name: 'Frame', value: 'Carbon, Suspension Corrected'},
+                    {name: 'Groupset', value: 'SRAM Force eTap AXS Wide'},
+                    {name: 'Wheels', value: 'Carbon, 25mm Internal Width'},
+                    {name: 'Tire Clearance', value: 'Up to 2.1"'}
+                ],
+                category: 'bike'
+            },
+            'explorer-x1': {
+                title: 'Explorer X1 Gravel Bike',
+                images: [
+                    'https://i.pinimg.com/736x/b2/d4/a7/b2d4a7de8551b533332b97eea6401e3b.jpg'
+                ],
+                price: 75000.99,
+                description: 'A capable and affordable gravel bike that doesn\'t compromise on performance. Perfect for beginners and experienced riders alike.',
+                specs: [
+                    {name: 'Frame', value: 'Aluminum, Adventure Geometry'},
+                    {name: 'Groupset', value: 'Shimano GRX 400'},
+                    {name: 'Wheels', value: 'Alloy, Tubeless Compatible'},
+                    {name: 'Tire Clearance', value: 'Up to 42mm'}
+                ],
+                category: 'bike'
+            },
+            'trail-master': {
+                title: 'Trail Master Gravel Bike',
+                images: [
+                    'https://i.pinimg.com/736x/06/b8/e8/06b8e822bb4dbaa09d7db163d0cc7c0d.jpg'
+                ],
+                price: 62540.00,
+                description: 'A comfortable and capable gravel bike designed for long-distance adventures. Features a relaxed geometry and vibration-damping frame technology.',
+                specs: [
+                    {name: 'Frame', value: 'Steel, Comfort Geometry'},
+                    {name: 'Groupset', value: 'MicroShift Advent X'},
+                    {name: 'Wheels', value: 'Alloy, Disc Brake'},
+                    {name: 'Tire Clearance', value: 'Up to 47mm'}
+                ],
+                category: 'bike'
+            },
+            'adventure-x-pro': {
+                title: 'Adventure X Pro Gravel Bike',
+                images: [
+                    'https://i.pinimg.com/1200x/e1/19/92/e11992477bf6ad70885b5f8fe6d60d3d.jpg'
+                ],
+                price: 47000.00,
+                description: 'An entry-level gravel bike that offers exceptional value. Perfect for exploring gravel roads and light trails without breaking the bank.',
+                specs: [
+                    {name: 'Frame', value: 'Aluminum, Versatile Geometry'},
+                    {name: 'Groupset', value: 'Shimano Claris'},
+                    {name: 'Wheels', value: 'Alloy, Quick Release'},
+                    {name: 'Tire Clearance', value: 'Up to 40mm'}
+                ],
+                category: 'bike'
+            },
+            'trail-blazer': {
+                title: 'Trail Blazer Mountain Bike',
+                images: [
+                    'https://i.pinimg.com/736x/23/60/6d/23606db7181e9e03ad3f7621836c11bd.jpg'
+                ],
+                price: 149999.00,
+                description: 'A versatile trail bike that excels on a variety of terrain. With 130mm of travel and modern geometry, it climbs efficiently and descends with confidence.',
+                specs: [
+                    {name: 'Frame', value: 'Carbon, 130mm Travel'},
+                    {name: 'Suspension', value: 'Fox Factory 34 Fork, Float DPS Shock'},
+                    {name: 'Groupset', value: 'SRAM GX Eagle'},
+                    {name: 'Wheels', value: 'Carbon, 29"'}
+                ],
+                category: 'bike'
+            },
+            'downhill-dominator': {
+                title: 'Downhill Dominator Mountain Bike',
+                images: [
+                    'https://i.pinimg.com/736x/52/1c/92/521c92de2c79b889071808aa1363fd75.jpg'
+                ],
+                price: 125000.00,
+                description: 'Built for speed and control on the steepest descents. This downhill machine features 200mm of travel and a robust frame designed to withstand the toughest impacts.',
+                specs: [
+                    {name: 'Frame', value: 'Aluminum, 200mm Travel'},
+                    {name: 'Suspension', value: 'RockShox Boxxer Fork, Super Deluxe Shock'},
+                    {name: 'Groupset', value: 'SRAM Code RSC Brakes, X01 Derailleur'},
+                    {name: 'Wheels', value: 'Alloy DH, 27.5"'}
+                ],
+                category: 'bike'
+            },
+            'enduro-expert': {
+                title: 'Enduro Expert Mountain Bike',
+                images: [
+                    'https://i.pinimg.com/736x/ea/8d/b5/ea8db5721368daed2c7f317da20c5e41.jpg'
+                ],
+                price: 110500.00,
+                description: 'A race-ready enduro bike that balances climbing efficiency with descending capability. With 160mm of travel and aggressive geometry, it\'s ready for any trail.',
+                specs: [
+                    {name: 'Frame', value: 'Carbon, 160mm Travel'},
+                    {name: 'Suspension', value: 'Fox 36 Factory Fork, Float X2 Shock'},
+                    {name: 'Groupset', value: 'Shimano XT 12-speed'},
+                    {name: 'Wheels', value: 'Carbon, 29"'}
+                ],
+                category: 'bike'
+            },
+            'trail-dominator': {
+                title: 'Trail Dominator Mountain Bike',
+                images: [
+                    'https://i.pinimg.com/1200x/1e/21/82/1e2182d25d26fb2597abde1a4a8ad86a.jpg'
+                ],
+                price: 98750.00,
+                description: 'A capable trail bike that handles technical terrain with ease. Features modern geometry and quality components for reliable performance.',
+                specs: [
+                    {name: 'Frame', value: 'Aluminum, 140mm Travel'},
+                    {name: 'Suspension', value: 'RockShox Pike Select Fork, Deluxe Select Shock'},
+                    {name: 'Groupset', value: 'SRAM NX Eagle'},
+                    {name: 'Wheels', value: 'Alloy, 29"'}
+                ],
+                category: 'bike'
+            },
+            'all-mountain-pro': {
+                title: 'All-Mountain Pro Mountain Bike',
+                images: [
+                    'https://i.pinimg.com/736x/ef/78/c4/ef78c4eb94304c1aa786e643ec49c25e.jpg'
+                ],
+                price: 89000.00,
+                description: 'Versatile all-mountain bike that excels on a variety of terrain. Balanced suspension and geometry make it equally capable on climbs and descents.',
+                specs: [
+                    {name: 'Frame', value: 'Aluminum, 150mm Travel'},
+                    {name: 'Suspension', value: 'Fox Rhythm 34 Fork, Float DPS Shock'},
+                    {name: 'Groupset', value: 'Shimano SLX 12-speed'},
+                    {name: 'Wheels', value: 'Alloy, 29"'}
+                ],
+                category: 'bike'
+            },
+            'xc-racer-elite': {
+                title: 'XC Racer Elite Mountain Bike',
+                images: [
+                    'https://i.pinimg.com/736x/0b/1b/05/0b1b05487a68371678d4ec4ea87f1327.jpg'
+                ],
+                price: 135000.00,
+                description: 'A lightweight cross-country race bike designed for speed and efficiency. With 100mm of travel and aggressive geometry, it\'s built to win races.',
+                specs: [
+                    {name: 'Frame', value: 'Carbon, 100mm Travel'},
+                    {name: 'Suspension', value: 'RockShox SID Ultimate Fork, SIDLuxe Shock'},
+                    {name: 'Groupset', value: 'SRAM XX1 Eagle AXS'},
+                    {name: 'Wheels', value: 'Carbon XC, 29"'}
+                ],
+                category: 'bike'
+            },
+            'premium-saddle': {
+                title: 'Premium Saddle',
+                images: [
+                    'https://i.pinimg.com/1200x/e7/29/d5/e729d5a7a5629b5e9aadf34ce1481e24.jpg'
+                ],
+                price: 18500.00,
+                description: 'Handcrafted leather saddle that molds to your shape over time for personalized comfort. Features titanium rails and premium materials.',
+                specs: [
+                    {name: 'Material', value: 'Premium Leather'},
+                    {name: 'Rails', value: 'Titanium'},
+                    {name: 'Weight', value: '420g'},
+                    {name: 'Compatibility', value: 'Standard Seatposts'}
+                ],
+                category: 'accessory'
+            },
+            'carbon-frame': {
+                title: 'Carbon Frame',
+                images: [
+                    'https://i.pinimg.com/1200x/61/80/7d/61807d62c2fc3c1787056b7d58f82225.jpg'
+                ],
+                price: 45000.00,
+                description: 'High-modulus carbon frame with optimized tube shapes for stiffness and comfort. Features internal cable routing and modern geometry.',
+                specs: [
+                    {name: 'Material', value: 'High-Modulus Carbon'},
+                    {name: 'Weight', value: '850g (Size 56)'},
+                    {name: 'Compatibility', value: 'Electronic & Mechanical Groupsets'},
+                    {name: 'Wheel Size', value: '700c'}
+                ],
+                category: 'part'
+            },
+            'performance-wheels': {
+                title: 'Performance Wheels',
+                images: [
+                    'https://i.pinimg.com/736x/cb/86/82/cb8682ddd782ca3511bf04acc511301e.jpg'
+                ],
+                price: 32500.00,
+                description: 'Lightweight carbon wheelset with aerodynamic profile. Features tubeless compatibility and reliable engagement for responsive acceleration.',
+                specs: [
+                    {name: 'Material', value: 'Carbon Fiber'},
+                    {name: 'Depth', value: '50mm'},
+                    {name: 'Weight', value: '1450g (pair)'},
+                    {name: 'Compatibility', value: 'Shimano/SRAM 11/12-speed'}
+                ],
+                category: 'part'
+            },
+            'carbon-handlebars': {
+                title: 'CYKL Cockpit',
+                images: [
+                    'https://brink.uk/cdn/shop/files/Fox-38-Factory-29-Grip-X2-Fork-2025-BRINK-2.jpg?v=1739358382&width=1946'
+                ],
+                price: 28095.00,
+                description: 'Integrated carbon handlebar and stem combo for a clean, aerodynamic setup. Features internal cable routing and multiple width options.',
+                specs: [
+                    {name: 'Material', value: 'Unidirectional Carbon'},
+                    {name: 'Width', value: '40cm'},
+                    {name: 'Drop', value: '125mm'},
+                    {name: 'Reach', value: '80mm'}
+                ],
+                category: 'part'
+            },
+            'pro-cycling-shoes': {
+                title: 'MTB Air Suspension Fork',
+                images: [
+                    'https://images-na.ssl-images-amazon.com/images/I/21zJPpEs8-L._SX600_.jpg'
+                ],
+                price: 22499.00,
+                description: 'High-performance mountain bike suspension fork with adjustable air spring and damping. Features 34mm stanchions for stiffness and control.',
+                specs: [
+                    {name: 'Travel', value: '140mm'},
+                    {name: 'Stanchions', value: '34mm'},
+                    {name: 'Axle', value: '15mm Thru-Axle'},
+                    {name: 'Weight', value: '1850g'}
+                ],
+                category: 'part'
+            },
+            'aero-helmet': {
+                title: 'Mountain Bike Helmet',
+                images: [
+                    'https://contents.mediadecathlon.com/p2392082/sq/k$40b6a599e92456e3b6dc38dc94f258fa/mountain-bike-helmet-expl-50-black-rockrider-8530112.jpg?f=700x700&format=auto'
+                ],
+                price: 8790.00,
+                description: 'Lightweight mountain bike helmet with extended coverage for trail protection. Features MIPS technology for enhanced safety and multiple ventilation ports.',
+                specs: [
+                    {name: 'Safety', value: 'MIPS Brain Protection System'},
+                    {name: 'Vents', value: '21'},
+                    {name: 'Weight', value: '380g (Size M)'},
+                    {name: 'Fit System', value: 'Dial Adjustment'}
+                ],
+                category: 'accessory'
+            },
+            'lecol-jersey-shorts': {
+                title: 'Lecol Cycling Jersey & Bib Shorts',
+                images: [
+                    'https://i.pinimg.com/1200x/98/ee/f6/98eef6a4b6ca1aa72f80afa7672bb152.jpg'
+                ],
+                price: 12499.00,
+                description: 'Premium cycling kit from LeCol featuring advanced fabrics for moisture management and aerodynamics. The bib shorts include a comfortable chamois for long rides.',
+                specs: [
+                    {name: 'Fabric', value: 'Technical Polyester with Silicone Grippers'},
+                    {name: 'Chamois', value: 'Dual-Density Performance'},
+                    {name: 'Features', value: '3 Rear Pockets, Full-Length Zipper'}
+                ],
+                category: 'clothing'
+            },
+            'castel-jersey-shorts': {
+                title: 'Castel Cycling Jersey & Bib Shorts',
+                images: [
+                    'https://i.pinimg.com/1200x/0f/57/44/0f57440f1c2418a878f06e594a762a73.jpg'
+                ],
+                price: 15799.00,
+                description: 'High-end cycling apparel from Castel. Features proprietary fabrics that offer exceptional breathability and compression for optimal performance.',
+                specs: [
+                    {name: 'Fabric', value: 'Proprietary Performance Blend'},
+                    {name: 'Chamois', value: 'Race-Specific Anatomical Design'},
+                    {name: 'Features', value: 'Laser-Cut Edges, Reflective Details'}
+                ],
+                category: 'clothing'
+            },
+            'cheji-jersey-shorts': {
+                title: 'Cheji Jersey & Bib Shorts',
+                images: [
+                    'https://i.pinimg.com/1200x/55/41/06/554106dec82065bded6faec09f3ac17f.jpg'
+                ],
+                price: 9890.00,
+                description: 'Value-packed cycling kit that doesn\'t compromise on performance. Features comfortable fabrics and thoughtful design elements for enjoyable rides.',
+                specs: [
+                    {name: 'Fabric', value: 'Breathable Polyester Blend'},
+                    {name: 'Chamois', value: 'Comfort-Focused Design'},
+                    {name: 'Features', value: '3 Rear Pockets, Full-Length Zipper'}
+                ],
+                category: 'clothing'
+            },
+            'miloto-women-cycling': {
+                title: 'MILOTO Women Cycling',
+                images: [
+                    'https://i.pinimg.com/736x/3a/d9/7c/3ad97cc83ee766ad4106f5d6a20a217d.jpg'
+                ],
+                price: 8599.00,
+                description: 'Women-specific cycling kit designed for optimal fit and comfort. Features feminine cut and colors with performance-oriented fabrics.',
+                specs: [
+                    {name: 'Fabric', value: 'Women-Specific Technical Blend'},
+                    {name: 'Chamois', value: 'Women\'s Anatomical Design'},
+                    {name: 'Features', value: '3 Rear Pockets, Race Fit'}
+                ],
+                category: 'clothing'
+            },
+            'mtb-cycling': {
+                title: 'MTB Cycling',
+                images: [
+                    'https://i.pinimg.com/736x/99/d6/e5/99d6e5bac80ff84e446e98329fb9b759.jpg'
+                ],
+                price: 7999.00,
+                description: 'Mountain bike specific apparel designed for trail riding. Features durable fabrics, relaxed fit, and practical storage options.',
+                specs: [
+                    {name: 'Fabric', value: 'Durable Polyester Blend'},
+                    {name: 'Chamois', value: 'MTB-Specific Design'},
+                    {name: 'Features', value: 'Reinforced Panels, Trail Storage'}
+                ],
+                category: 'clothing'
+            },
+            'baleaf-women-short-sleeve': {
+                title: 'Baleaf Women Short Sleeve',
+                images: [
+                    'https://i.pinimg.com/736x/60/5c/6b/605c6b7c8a912c0a41ba6c3dd0851312.jpg'
+                ],
+                price: 5900.00,
+                description: 'Affordable and comfortable women\'s cycling kit. Perfect for beginners or casual riders looking for quality without the premium price.',
+                specs: [
+                    {name: 'Fabric', value: 'Comfort-Focused Polyester'},
+                    {name: 'Chamois', value: 'Basic Comfort Design'},
+                    {name: 'Features', value: '2 Rear Pockets, Casual Fit'}
+                ],
+                category: 'clothing'
+            }
+        };
+
+        // Story data
+        const stories = {
+            'adventures': {
+                title: 'Our Adventures',
+                image: 'https://i.pinimg.com/1200x/04/83/57/0483579bb70855abcebe3f0e5f78302a.jpg',
+                description: 'At Pedal Legacy, adventure is at the heart of everything we do. From epic cross-country tours to challenging mountain ascents, our team is constantly exploring new horizons. We believe that every ride tells a story, and we\'re committed to helping you create your own unforgettable cycling adventures. Join us on group rides, workshops, and expeditions that push the boundaries of what\'s possible on two wheels.'
+            },
+            'history': {
+                title: 'Our History',
+                image: 'https://i.pinimg.com/736x/49/d9/01/49d901607d0a69638d759b867498b9ff.jpg',
+                description: 'Pedal Legacy began in 2021 as a small bike repair shop in a garage, founded by two passionate cyclists who believed that every rider deserved access to quality equipment and expert advice. What started as a humble operation has grown into a comprehensive cycling destination, but our core values remain unchanged. We\'re still run by cyclists, for cyclists, and every decision we make is guided by our love for the sport and our commitment to the cycling community.'
+            },
+            'achievements': {
+                title: 'Our Achievements',
+                image: 'https://i.pinimg.com/1200x/18/c5/80/18c580bf243109174ff15de528a37a98.jpg',
+                description: 'Throughout our journey, Pedal Legacy has achieved significant milestones that reflect our commitment to excellence in cycling. We\'ve supported local racing teams, organized community events that attracted hundreds of participants, and helped countless riders achieve their personal cycling goals. Our proudest achievement, however, is the community we\'ve built - a diverse group of cyclists who share our passion for two-wheeled adventures and who inspire us every day to keep pushing forward.'
+            }
+        };
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize background rotation with slide effect
+            const heroBackgroundContainer = document.getElementById('hero-background-container');
+            let currentBgIndex = 0;
+            let nextBgIndex = 1;
+
+            // Create initial background elements
+            function initializeBackgrounds() {
+                // Create first background
+                const firstBg = document.createElement('div');
+                firstBg.className = 'hero-background active';
+                firstBg.style.backgroundImage = `url('${backgroundImages[0]}')`;
+                heroBackgroundContainer.appendChild(firstBg);
+
+                // Create second background
+                const secondBg = document.createElement('div');
+                secondBg.className = 'hero-background next';
+                secondBg.style.backgroundImage = `url('${backgroundImages[1]}')`;
+                heroBackgroundContainer.appendChild(secondBg);
+            }
+
+            function changeBackground() {
+                const backgrounds = document.querySelectorAll('.hero-background');
+
+                // Swap classes for slide effect
+                backgrounds[0].classList.remove('active');
+                backgrounds[0].classList.add('next');
+                backgrounds[1].classList.remove('next');
+                backgrounds[1].classList.add('active');
+
+                // Update background images for next transition
+                currentBgIndex = (currentBgIndex + 1) % backgroundImages.length;
+                nextBgIndex = (nextBgIndex + 1) % backgroundImages.length;
+
+                // Move the first background to the end and update its image
+                heroBackgroundContainer.appendChild(backgrounds[0]);
+                backgrounds[0].style.backgroundImage = `url('${backgroundImages[nextBgIndex]}')`;
+            }
+
+            // Initialize backgrounds and start rotation
+            initializeBackgrounds();
+            setInterval(changeBackground, 5000);
+
+            // Navigation functionality
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('.section');
+            const hamburger = document.querySelector('.hamburger');
+            const navMenu = document.querySelector('.nav-menu');
+
+            // Navigation click handler
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+
+                    // Update active nav link
+                    navLinks.forEach(nav => nav.classList.remove('active'));
+                    this.classList.add('active');
+
+                    // Show corresponding section
+                    const targetId = this.getAttribute('href').substring(1);
+                    sections.forEach(section => {
+                        section.classList.remove('active');
+                        if (section.id === targetId) {
+                            section.classList.add('active');
+                        }
+                    });
+
+                    // Close mobile menu if open
+                    hamburger.classList.remove('active');
+                    navMenu.classList.remove('active');
+                });
+            });
+
+            // Hamburger menu toggle
+            hamburger.addEventListener('click', function() {
+                this.classList.toggle('active');
+                navMenu.classList.toggle('active');
+            });
+
+            // Trail Map Functionality
+            let trailMap = null;
+
+            // Initialize trail map
+            function initTrailMap() {
+                // Create map centered on Manila
+                trailMap = L.map('trail-map').setView([14.5995, 120.9842], 12);
+
+                // Add tile layer
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                }).addTo(trailMap);
+            }
+
+            // Initialize trail map when the section is active
+            const trailMapSection = document.getElementById('trail-map');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting && !trailMap) {
+                        initTrailMap();
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            observer.observe(trailMapSection);
+
+            // Product modal functionality
+            const productModal = document.getElementById('product-modal');
+            const viewDetailsButtons = document.querySelectorAll('.view-details');
+            const closeModalButtons = document.querySelectorAll('.close-modal');
+            const addToCartButton = document.querySelector('.add-to-cart');
+            const cartModal = document.getElementById('cart-modal');
+            const cartIcon = document.querySelector('.cart-icon');
+            const cartCount = document.querySelector('.cart-count');
+            const cartItems = document.getElementById('cart-items');
+            const cartTotal = document.getElementById('cart-total');
+            const cartItemCount = document.getElementById('cart-item-count');
+            const checkoutBtn = document.getElementById('checkout-btn');
+            const checkoutModal = document.getElementById('checkout-modal');
+            const placeOrderBtn = document.getElementById('place-order');
+            const orderConfirmationModal = document.getElementById('order-confirmation-modal');
+            const continueShoppingBtn = document.getElementById('continue-shopping-confirm');
+            const storyModal = document.getElementById('story-modal');
+            const viewStoryButtons = document.querySelectorAll('.view-story');
+            const profileEditModal = document.getElementById('profile-edit-modal');
+            const editProfileBtn = document.getElementById('edit-profile');
+            const saveProfileBtn = document.getElementById('save-profile');
+            const profileForm = document.getElementById('profile-form');
+            const profileAvatar = document.getElementById('profile-avatar');
+            const profilePhotoInput = document.getElementById('profile-photo-input');
+            const saveChangesBtn = document.getElementById('save-changes');
+            const photoAdjustmentModal = document.getElementById('photo-adjustment-modal');
+            const discardChangesBtn = document.getElementById('discard-changes');
+            const savePhotoBtn = document.getElementById('save-photo');
+
+            // Shopping cart data
+            let cart = [];
+            let currentProduct = null;
+
+            // Profile functionality
+            let profileData = {
+                firstName: '',
+                lastName: '',
+                address: '',
+                age: '',
+                zip: '',
+                country: '',
+                phone: '',
+                email: '',
+                photo: null
+            };
+
+            // Photo adjustment data
+            let photoAdjustmentData = {
+                size: 100,
+                left: 0,
+                right: 0,
+                rotation: 0,
+                originalPhoto: null
+            };
+
+            // Format number with commas
+            function formatNumberWithCommas(number) {
+                return number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            }
+
+            // View product details
+            viewDetailsButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const productId = this.getAttribute('data-product');
+                    showProductDetails(productId);
+                });
+            });
+
+            // Show product details in modal
+            function showProductDetails(productId) {
+                const product = products[productId];
+                if (!product) return;
+
+                currentProduct = product;
+
+                // Update modal content
+                document.getElementById('modal-title').textContent = product.title;
+                document.getElementById('modal-img').src = product.images[0];
+                document.getElementById('modal-description').textContent = product.description;
+
+                // Update specs
+                const specsList = document.getElementById('modal-specs');
+                specsList.innerHTML = '';
+                product.specs.forEach(spec => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `<span class="spec-name">${spec.name}:</span><span class="spec-value">${spec.value}</span>`;
+                    specsList.appendChild(li);
+                });
+
+                // Reset quantity
+                document.querySelector('.quantity-input').value = 1;
+
+                // Show modal
+                productModal.classList.add('active');
+            }
+
+            // Close modal
+            closeModalButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    productModal.classList.remove('active');
+                    cartModal.classList.remove('active');
+                    checkoutModal.classList.remove('active');
+                    orderConfirmationModal.classList.remove('active');
+                    storyModal.classList.remove('active');
+                    profileEditModal.classList.remove('active');
+                    photoAdjustmentModal.classList.remove('active');
+                });
+            });
+
+            // Close modal when clicking outside
+            window.addEventListener('click', function(e) {
+                if (e.target === productModal) {
+                    productModal.classList.remove('active');
+                }
+                if (e.target === cartModal) {
+                    cartModal.classList.remove('active');
+                }
+                if (e.target === checkoutModal) {
+                    checkoutModal.classList.remove('active');
+                }
+                if (e.target === orderConfirmationModal) {
+                    orderConfirmationModal.classList.remove('active');
+                }
+                if (e.target === storyModal) {
+                    storyModal.classList.remove('active');
+                }
+                if (e.target === profileEditModal) {
+                    profileEditModal.classList.remove('active');
+                }
+                if (e.target === photoAdjustmentModal) {
+                    photoAdjustmentModal.classList.remove('active');
+                }
+            });
+
+            // Quantity controls
+            document.querySelector('.decrease').addEventListener('click', function() {
+                const quantityInput = document.querySelector('.quantity-input');
+                if (quantityInput.value > 1) {
+                    quantityInput.value = parseInt(quantityInput.value) - 1;
+                }
+            });
+
+            document.querySelector('.increase').addEventListener('click', function() {
+                const quantityInput = document.querySelector('.quantity-input');
+                if (quantityInput.value < 10) {
+                    quantityInput.value = parseInt(quantityInput.value) + 1;
+                }
+            });
+
+            // Add to cart
+            addToCartButton.addEventListener('click', function() {
+                if (!currentProduct) return;
+
+                const quantity = parseInt(document.querySelector('.quantity-input').value);
+                addToCart(currentProduct, quantity);
+                productModal.classList.remove('active');
+            });
+
+            // Add product to cart
+            function addToCart(product, quantity) {
+                // Check if product already in cart
+                const existingItemIndex = cart.findIndex(item => item.id === product.title);
+
+                if (existingItemIndex !== -1) {
+                    // Update quantity if product already in cart
+                    cart[existingItemIndex].quantity += quantity;
+                } else {
+                    // Add new item to cart
+                    cart.push({
+                        id: product.title,
+                        title: product.title,
+                        price: product.price,
+                        image: product.images[0],
+                        quantity: quantity
+                    });
+                }
+
+                // Update cart UI
+                updateCartUI();
+
+                // Show confirmation
+                alert(`${quantity} ${product.title} added to cart!`);
+            }
+
+            // Update cart UI
+            function updateCartUI() {
+                // Update cart count
+                const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+                cartCount.textContent = totalItems;
+                cartItemCount.textContent = `${totalItems} ${totalItems === 1 ? 'item' : 'items'}`;
+
+                // Update cart items
+                cartItems.innerHTML = '';
+
+                if (cart.length === 0) {
+                    cartItems.innerHTML = '<p style="text-align: center; padding: 40px; color: #ccc;">Your cart is empty</p>';
+                } else {
+                    cart.forEach(item => {
+                        const cartItem = document.createElement('div');
+                        cartItem.className = 'cart-item';
+                        cartItem.innerHTML = `
+                            <img src="${item.image}" alt="${item.title}" class="cart-item-img">
+                            <div class="cart-item-details">
+                                <h4 class="cart-item-title">${item.title}</h4>
+                                <p class="cart-item-price">₱${formatNumberWithCommas(item.price.toFixed(2))}</p>
+                                <div class="cart-item-quantity">
+                                    <div class="quantity-controls-small">
+                                        <button class="quantity-btn-small decrease-item">-</button>
+                                        <input type="number" class="quantity-input-small" value="${item.quantity}" min="1" max="10" data-id="${item.id}">
+                                        <button class="quantity-btn-small increase-item">+</button>
+                                    </div>
+                                    <button class="cart-item-remove" data-id="${item.id}">Remove</button>
+                                </div>
+                                <p class="cart-item-total">₱${formatNumberWithCommas((item.price * item.quantity).toFixed(2))}</p>
+                            </div>
+                        `;
+                        cartItems.appendChild(cartItem);
+                    });
+
+                    // Add event listeners for quantity controls
+                    document.querySelectorAll('.decrease-item').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const itemId = this.parentElement.querySelector('.quantity-input-small').getAttribute('data-id');
+                            updateCartItemQuantity(itemId, -1);
+                        });
+                    });
+
+                    document.querySelectorAll('.increase-item').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const itemId = this.parentElement.querySelector('.quantity-input-small').getAttribute('data-id');
+                            updateCartItemQuantity(itemId, 1);
+                        });
+                    });
+
+                    document.querySelectorAll('.cart-item-remove').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const itemId = this.getAttribute('data-id');
+                            removeFromCart(itemId);
+                        });
+                    });
+                }
+
+                // Update cart total
+                const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                cartTotal.textContent = `₱${formatNumberWithCommas(total.toFixed(2))}`;
+            }
+
+            // Update cart item quantity
+            function updateCartItemQuantity(itemId, change) {
+                const itemIndex = cart.findIndex(item => item.id === itemId);
+                if (itemIndex !== -1) {
+                    cart[itemIndex].quantity += change;
+
+                    if (cart[itemIndex].quantity < 1) {
+                        cart[itemIndex].quantity = 1;
+                    } else if (cart[itemIndex].quantity > 10) {
+                        cart[itemIndex].quantity = 10;
+                    }
+
+                    updateCartUI();
+                }
+            }
+
+            // Remove item from cart
+            function removeFromCart(itemId) {
+                cart = cart.filter(item => item.id !== itemId);
+                updateCartUI();
+            }
+
+            // Open cart modal
+            cartIcon.addEventListener('click', function() {
+                cartModal.classList.add('active');
+            });
+
+            // Checkout
+            checkoutBtn.addEventListener('click', function() {
+                if (cart.length === 0) {
+                    alert('Your cart is empty!');
+                    return;
+                }
+                cartModal.classList.remove('active');
+                showCheckoutModal();
+            });
+
+            // Show checkout modal
+            function showCheckoutModal() {
+                // Update checkout items
+                const checkoutItems = document.getElementById('checkout-items');
+                checkoutItems.innerHTML = '';
+
+                cart.forEach(item => {
+                    const checkoutItem = document.createElement('div');
+                    checkoutItem.className = 'checkout-item';
+                    checkoutItem.innerHTML = `
+                        <span>${item.title} x ${item.quantity}</span>
+                        <span>₱${formatNumberWithCommas((item.price * item.quantity).toFixed(2))}</span>
+                    `;
+                    checkoutItems.appendChild(checkoutItem);
+                });
+
+                // Update checkout total
+                const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                document.getElementById('checkout-total').textContent = `₱${formatNumberWithCommas(total.toFixed(2))}`;
+
+                // Show checkout modal
+                checkoutModal.classList.add('active');
+            }
+
+            // Payment method selection
+            document.querySelectorAll('.payment-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    // Remove selected class from all options
+                    document.querySelectorAll('.payment-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+
+                    // Add selected class to clicked option
+                    this.classList.add('selected');
+
+                    // Show payment details
+                    const method = this.getAttribute('data-method');
+                    showPaymentDetails(method);
+                });
+            });
+
+            // Show payment details based on selected method
+            function showPaymentDetails(method) {
+                // Hide all payment info sections
+                document.querySelectorAll('.payment-info').forEach(info => {
+                    info.style.display = 'none';
+                });
+
+                // Show selected payment info
+                document.getElementById(`${method}-info`).style.display = 'block';
+
+                // Show payment details section
+                document.getElementById('payment-details').classList.add('active');
+            }
+
+            // Place order
+            placeOrderBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+
+                // Validate form
+                const form = document.getElementById('customer-form');
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+
+                // Check if payment method is selected
+                const selectedPayment = document.querySelector('.payment-option.selected');
+                if (!selectedPayment) {
+                    alert('Please select a payment method');
+                    return;
+                }
+
+                // Generate order ID
+                const orderId = 'PL' + Date.now().toString().slice(-6);
+
+                // Show order confirmation
+                document.getElementById('order-id').textContent = orderId;
+                checkoutModal.classList.remove('active');
+                orderConfirmationModal.classList.add('active');
+
+                // Clear cart
+                cart = [];
+                updateCartUI();
+            });
+
+            // Continue shopping after order confirmation
+            continueShoppingBtn.addEventListener('click', function() {
+                orderConfirmationModal.classList.remove('active');
+                // Navigate to home section
+                document.querySelector('.nav-link.active').classList.remove('active');
+                document.querySelector('.nav-link[href="#home"]').classList.add('active');
+                document.querySelector('.section.active').classList.remove('active');
+                document.getElementById('home').classList.add('active');
+            });
+
+            // Story modal functionality
+            viewStoryButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const storyId = this.getAttribute('data-story');
+                    showStoryDetails(storyId);
+                });
+            });
+
+            // Show story details in modal
+            function showStoryDetails(storyId) {
+                const story = stories[storyId];
+                if (!story) return;
+
+                // Update modal content
+                document.getElementById('story-title').textContent = story.title;
+                document.getElementById('story-img').src = story.image;
+                document.getElementById('story-description').textContent = story.description;
+
+                // Show modal
+                storyModal.classList.add('active');
+            }
+
+            // Edit profile
+            editProfileBtn.addEventListener('click', function() {
+                // Populate form with current data
+                document.getElementById('profile-first-name').value = profileData.firstName;
+                document.getElementById('profile-last-name').value = profileData.lastName;
+                document.getElementById('profile-address').value = profileData.address;
+                document.getElementById('profile-age').value = profileData.age;
+                document.getElementById('profile-zip').value = profileData.zip;
+                document.getElementById('profile-country').value = profileData.country;
+                document.getElementById('profile-phone').value = profileData.phone;
+                document.getElementById('profile-email').value = profileData.email;
+
+                // Show modal
+                profileEditModal.classList.add('active');
+            });
+
+            // Save profile
+            saveProfileBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+
+                // Update profile data
+                profileData.firstName = document.getElementById('profile-first-name').value;
+                profileData.lastName = document.getElementById('profile-last-name').value;
+                profileData.address = document.getElementById('profile-address').value;
+                profileData.age = document.getElementById('profile-age').value;
+                profileData.zip = document.getElementById('profile-zip').value;
+                profileData.country = document.getElementById('profile-country').value;
+                profileData.phone = document.getElementById('profile-phone').value;
+                profileData.email = document.getElementById('profile-email').value;
+
+                // Update profile display
+                updateProfileDisplay();
+
+                // Close modal
+                profileEditModal.classList.remove('active');
+            });
+
+            // Update profile display
+            function updateProfileDisplay() {
+                const profileFields = document.querySelectorAll('.profile-value');
+
+                // Update full name
+                if (profileData.firstName || profileData.lastName) {
+                    profileFields[0].textContent = `${profileData.firstName} ${profileData.lastName}`.trim();
+                    profileFields[0].classList.remove('profile-empty');
+                } else {
+                    profileFields[0].textContent = 'Not provided';
+                    profileFields[0].classList.add('profile-empty');
+                }
+
+                // Update address
+                if (profileData.address) {
+                    profileFields[1].textContent = profileData.address;
+                    profileFields[1].classList.remove('profile-empty');
+                } else {
+                    profileFields[1].textContent = 'Not provided';
+                    profileFields[1].classList.add('profile-empty');
+                }
+
+                // Update age
+                if (profileData.age) {
+                    profileFields[2].textContent = profileData.age;
+                    profileFields[2].classList.remove('profile-empty');
+                } else {
+                    profileFields[2].textContent = 'Not provided';
+                    profileFields[2].classList.add('profile-empty');
+                }
+
+                // Update ZIP code
+                if (profileData.zip) {
+                    profileFields[3].textContent = profileData.zip;
+                    profileFields[3].classList.remove('profile-empty');
+                } else {
+                    profileFields[3].textContent = 'Not provided';
+                    profileFields[3].classList.add('profile-empty');
+                }
+
+                // Update country
+                if (profileData.country) {
+                    profileFields[4].textContent = profileData.country;
+                    profileFields[4].classList.remove('profile-empty');
+                } else {
+                    profileFields[4].textContent = 'Not provided';
+                    profileFields[4].classList.add('profile-empty');
+                }
+
+                // Update phone
+                if (profileData.phone) {
+                    profileFields[5].textContent = profileData.phone;
+                    profileFields[5].classList.remove('profile-empty');
+                } else {
+                    profileFields[5].textContent = 'Not provided';
+                    profileFields[5].classList.add('profile-empty');
+                }
+
+                // Update email
+                if (profileData.email) {
+                    profileFields[6].textContent = profileData.email;
+                    profileFields[6].classList.remove('profile-empty');
+                } else {
+                    profileFields[6].textContent = 'Not provided';
+                    profileFields[6].classList.add('profile-empty');
+                }
+            }
+
+            // Open file selector when clicking on profile avatar
+            profileAvatar.addEventListener('click', function() {
+                profilePhotoInput.click();
+            });
+
+            // Handle photo selection - FIXED: Now works for multiple changes
+            profilePhotoInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    if (file.type.match('image.*')) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            // Store the original photo
+                            photoAdjustmentData.originalPhoto = e.target.result;
+
+                            // Reset adjustment values
+                            photoAdjustmentData.size = 100;
+                            photoAdjustmentData.left = 0;
+                            photoAdjustmentData.right = 0;
+                            photoAdjustmentData.rotation = 0;
+
+                            // Update sliders to default values
+                            document.getElementById('size-slider').value = 100;
+                            document.getElementById('left-slider').value = 0;
+                            document.getElementById('right-slider').value = 0;
+                            document.getElementById('rotation-slider').value = 0;
+
+                            // Update slider value displays
+                            document.getElementById('size-value').textContent = '100%';
+                            document.getElementById('left-value').textContent = '0%';
+                            document.getElementById('right-value').textContent = '0%';
+                            document.getElementById('rotation-value').textContent = '0°';
+
+                            // Show photo in adjustment modal
+                            document.getElementById('photo-preview').src = e.target.result;
+                            applyPhotoAdjustments();
+
+                            // Show adjustment modal
+                            photoAdjustmentModal.classList.add('active');
+                        };
+                        reader.readAsDataURL(file);
+                    } else {
+                        alert('Please select a valid image file (JPEG, PNG, etc.)');
+                    }
+                }
+            });
+
+            // Apply photo adjustments to preview - FIXED: Left slider only moves horizontally, right slider only moves vertically
+            function applyPhotoAdjustments() {
+                const preview = document.getElementById('photo-preview');
+                preview.style.transform = `scale(${photoAdjustmentData.size / 100}) translateX(${photoAdjustmentData.left}%) translateY(${photoAdjustmentData.right}%) rotate(${photoAdjustmentData.rotation}deg)`;
+            }
+
+            // Update slider values and apply adjustments
+            document.getElementById('size-slider').addEventListener('input', function() {
+                photoAdjustmentData.size = this.value;
+                document.getElementById('size-value').textContent = this.value + '%';
+                applyPhotoAdjustments();
+            });
+
+            document.getElementById('left-slider').addEventListener('input', function() {
+                photoAdjustmentData.left = this.value;
+                document.getElementById('left-value').textContent = this.value + '%';
+                applyPhotoAdjustments();
+            });
+
+            document.getElementById('right-slider').addEventListener('input', function() {
+                photoAdjustmentData.right = this.value;
+                document.getElementById('right-value').textContent = this.value + '%';
+                applyPhotoAdjustments();
+            });
+
+            document.getElementById('rotation-slider').addEventListener('input', function() {
+                photoAdjustmentData.rotation = this.value;
+                document.getElementById('rotation-value').textContent = this.value + '°';
+                applyPhotoAdjustments();
+            });
+
+            // Discard changes in photo adjustment modal
+            discardChangesBtn.addEventListener('click', function() {
+                photoAdjustmentModal.classList.remove('active');
+            });
+
+            // Save photo changes
+            savePhotoBtn.addEventListener('click', function() {
+                // Update profile photo with adjustments
+                profileData.photo = photoAdjustmentData.originalPhoto;
+                updateProfilePhoto();
+
+                // Close adjustment modal
+                photoAdjustmentModal.classList.remove('active');
+
+                // Show success message
+                alert('Profile photo updated successfully!');
+            });
+
+            // Update profile photo - FIXED: Now works for multiple changes
+            function updateProfilePhoto() {
+                const profileAvatar = document.getElementById('profile-avatar');
+                const profileIcon = document.getElementById('profile-icon');
+
+                if (profileData.photo) {
+                    profileIcon.style.display = 'none';
+
+                    // Check if an image already exists
+                    let existingImg = profileAvatar.querySelector('img');
+                    if (existingImg) {
+                        // Update existing image
+                        existingImg.src = profileData.photo;
+                        existingImg.style.transform = `scale(${photoAdjustmentData.size / 100}) translateX(${photoAdjustmentData.left}%) translateY(${photoAdjustmentData.right}%) rotate(${photoAdjustmentData.rotation}deg)`;
+                    } else {
+                        // Create new image element
+                        const img = document.createElement('img');
+                        img.src = profileData.photo;
+                        img.alt = 'Profile Photo';
+                        img.style.transform = `scale(${photoAdjustmentData.size / 100}) translateX(${photoAdjustmentData.left}%) translateY(${photoAdjustmentData.right}%) rotate(${photoAdjustmentData.rotation}deg)`;
+                        profileAvatar.appendChild(img);
+                    }
+                } else {
+                    profileIcon.style.display = 'block';
+
+                    // Remove image if it exists
+                    const existingImg = profileAvatar.querySelector('img');
+                    if (existingImg) {
+                        existingImg.remove();
+                    }
+                }
+            }
+
+            // Save changes button (for profile)
+            saveChangesBtn.addEventListener('click', function() {
+                alert('Profile changes saved successfully!');
+            });
+
+            // Initialize profile display
+            updateProfileDisplay();
+        });
+    </script>
+</body>
+</html>
